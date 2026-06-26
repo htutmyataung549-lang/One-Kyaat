@@ -10,6 +10,7 @@
         <result property="userId" column="user_id"/>
         <result property="categoryId" column="category_id"/>
         <result property="title" column="title"/>
+        <result property="imageUrl" column="image_url" />
         <result property="description" column="description"/>
         <result property="price" column="price"/>
         <result property="condition" column="condition"/>
@@ -20,24 +21,25 @@
     </resultMap>
 
     <select id="getAllListingDtos" resultMap="ListingResultMap">
-        SELECT id, user_id, category_id, title, description, price, condition, location_city, location_township, status, created_at
+        SELECT id, user_id, category_id, title, image_url , description, price, condition, location_city, location_township, status, created_at
         FROM listings
     </select>
 
     <select id="getListingDtoById" parameterType="long" resultMap="ListingResultMap">
-        SELECT id, user_id, category_id, title, description, price, condition, location_city, location_township, status, created_at
+        SELECT id, user_id, category_id, title,image_url , description, price, condition, location_city, location_township, status, created_at
         FROM listings
         WHERE id = #{id}
     </select>
 
     <insert id="insertListing" parameterType="com.onekyaat.classifieds.dto.ListingResponse" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO listings (user_id, category_id, title, description, price, condition, location_city, location_township, status, created_at)
-        VALUES (#{userId}, #{categoryId}, #{title}, #{description}, #{price}, #{condition}, #{locationCity}, #{locationTownship}, #{status}, CURRENT_TIMESTAMP)
+        INSERT INTO listings (user_id, category_id, title, image_url, description, price, condition, location_city, location_township, status, created_at)
+        VALUES (#{userId}, #{categoryId}, #{title}, #{imageUrl} , #{description}, #{price}, #{condition}, #{locationCity}, #{locationTownship}, #{status}, CURRENT_TIMESTAMP)
     </insert>
 
     <update id="updateListing" parameterType="com.onekyaat.classifieds.dto.ListingResponse">
         UPDATE listings
         SET title = #{title},
+        image_url = #{imageUrl},
         description = #{description},
         price = #{price},
         condition = #{condition},
@@ -52,7 +54,7 @@
     </delete>
 
     <select id="getListingsWithFilter" resultMap="ListingResultMap">
-        SELECT id, user_id, category_id, title, description, price, condition, location_city, location_township, status, created_at
+        SELECT id, user_id, category_id, title, image_url, description, price, condition, location_city, location_township, status, created_at
         FROM listings
         <where>
             <if test="categoryId != null">

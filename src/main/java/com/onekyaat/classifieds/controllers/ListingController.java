@@ -6,9 +6,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -17,6 +24,36 @@ import java.util.Map;
 public class ListingController {
 
     private final ListingService listingService;
+
+    private static final String UPLOAD_DIR = System.getProperty("user.dir") + "/uploads/";
+
+    @PostMapping("/with-image")
+    public ResponseEntity<ListingResponse> createListingImage(
+            @ModelAttribute ListingResponse listing, // Form data Accept
+            @RequestParam("image") MultipartFile file // Image Accept
+    ) {
+        try {
+            File uploadFolder = new File(UPLOAD_DIR);
+            if (!uploadFolder.exists()) {
+                uploadFolder.mkdirs();
+            }
+
+            String originalFilename = file.getOriginalFilename();
+            String uniqueFilename = UUID.randomUUID().toString() + "-" + originalFilename;
+
+            Path filePath = Paths.get(UPLOAD_DIR + uniqueFilename);
+            Files.copy(file.getInputStream(), filePath);
+
+            listing.setImageUrl("/uploads/" + uniqueFilename);
+
+            ListingResponse created = listingService.createListing(listing);
+            return ResponseEntity.status(HttpStatus.CREATED).body(created);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 
     @GetMapping
     public ResponseEntity<List<ListingResponse>> getAllListing() {

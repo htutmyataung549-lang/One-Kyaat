@@ -13,6 +13,7 @@ public class ListingResponse {
     private Long userId;
     private Long categoryId;
     private String title;
+    private String imageUrl;
     private String description;
     private Double price;
     private String condition;
